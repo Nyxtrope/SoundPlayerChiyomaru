@@ -50,7 +50,8 @@ public sealed class TagReader : ITrackInfoReader, IReplayGainReader, IArtworkRea
         try
         {
             string extension = Path.GetExtension(path).ToLowerInvariant();
-            if (extension is not (".mp3" or ".flac" or ".m4a" or ".m4b" or ".mp4" or ".aac" or ".wav" or ".wave" or ".wma"))
+            if (extension is not (".mp3" or ".flac" or ".m4a" or ".m4b" or ".mp4" or ".aac" or ".wav" or ".wave" or ".wma"
+                or ".ogg" or ".oga" or ".opus"))
             {
                 return null;
             }
@@ -65,6 +66,7 @@ public sealed class TagReader : ITrackInfoReader, IReplayGainReader, IArtworkRea
                 ".flac" => FlacTags.Read(stream, data, text, wantPicture),
                 ".wav" or ".wave" => RiffTags.Read(stream, data, text, wantPicture),
                 ".wma" => AsfTags.Read(stream, data, wantPicture),
+                ".ogg" or ".oga" or ".opus" => OggTags.Read(stream, data, wantPicture),
 
                 // .aac は、MP4 に入っていることも、生のストリーム（ADTS）のこともある。後者のタグの置き方は MP3 と同じ。
                 ".aac" => Mp4Tags.Read(stream, data, wantPicture) || ReadRawAac(stream, data, wantPicture),

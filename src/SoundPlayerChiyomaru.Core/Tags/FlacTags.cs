@@ -48,11 +48,11 @@ internal static class FlacTags
             }
             else if (type == VorbisComment)
             {
-                ReadComments(stream, next, data);
+                VorbisComments.Read(stream, next, data, wantPicture, opus: false);
             }
             else if (type == Picture && wantPicture)
             {
-                ReadPicture(stream.ReadBytes(length), data);
+                VorbisComments.ReadPicture(stream.ReadBytes(length), data);
             }
             stream.Position = next;
         }
@@ -71,128 +71,4 @@ internal static class FlacTags
             data.Duration = TimeSpan.FromSeconds((double)samples / sampleRate);
         }
     }
-
-    /// <summary>
-    /// 「名前=値」の並び。同じ名前が複数あれば、アーティストは「; 」でつなぐ。
-    /// 画像を文字列にして埋め込んだ巨大なコメントがあることがあるので、まとめて読まずに 1 つずつ読み、大きいものは飛ばす。
-    /// </summary>
-    private static void ReadComments(Stream stream, long end, TagData data)
-    {
-        if (end - stream.Position < 4)
-        {
-            return;
-        }
-        long vendorLength = stream.ReadUInt32LittleEndian();
-        if (end - stream.Position < vendorLength + 4)
-        {
-            return;
-        }
-        stream.Skip(vendorLength);
-        uint count = stream.ReadUInt32LittleEndian();
-
-        List<string>? artists = null;
-        List<string>? albumArtists = null;
-        for (uint i = 0; i < count && end - stream.Position >= 4; i++)
-        {
-            long length = stream.ReadUInt32LittleEndian();
-            long next = stream.Position + length;
-            if (next > end)
-            {
-                break;
-            }
-            if (length > TagIo.MaxText)
-            {
-                stream.Position = next;
-                continue;
-            }
-
-            ReadOnlySpan<byte> comment = stream.ReadBytes(length);
-            int separator = comment.IndexOf((byte)'=');
-            if (separator <= 0)
-            {
-                continue;
-            }
-
-            string name = TagText.Utf8(comment[..separator]);
-            if (name.Equals("TITLE", StringComparison.OrdinalIgnoreCase))
-            {
-                data.OfferTitle(TagText.Utf8(comment[(separator + 1)..]));
-            }
-            else if (name.Equals("ARTIST", StringComparison.OrdinalIgnoreCase))
-            {
-                string artist = TagText.Utf8(comment[(separator + 1)..]).Trim();
-                if (artist.Length > 0)
-                {
-                    (artists ??= []).Add(artist);
-                }
-            }
-            else if (name.Equals("ALBUM", StringComparison.OrdinalIgnoreCase))
-            {
-                data.OfferAlbum(TagText.Utf8(comment[(separator + 1)..]));
-            }
-            else if (name.Equals("ALBUMARTIST", StringComparison.OrdinalIgnoreCase)
-                || name.Equals("ALBUM ARTIST", StringComparison.OrdinalIgnoreCase))
-            {
-                string artist = TagText.Utf8(comment[(separator + 1)..]).Trim();
-                if (artist.Length > 0)
-                {
-                    (albumArtists ??= []).Add(artist);
-                }
-            }
-            else if (name.Equals("TRACKNUMBER", StringComparison.OrdinalIgnoreCase))
-            {
-                data.OfferTrackNumber(TagText.Utf8(comment[(separator + 1)..]));
-            }
-            else if (name.StartsWith("REPLAYGAIN_", StringComparison.OrdinalIgnoreCase))
-            {
-                data.OfferReplayGain(name, TagText.Utf8(comment[(separator + 1)..]));
-            }
-        }
-
-        if (artists is not null)
-        {
-            data.OfferArtist(string.Join("; ", artists));
-        }
-        if (albumArtists is not null)
-        {
-            data.OfferAlbumArtist(string.Join("; ", albumArtists));
-        }
-    }
-
-    private static void ReadPicture(ReadOnlySpan<byte> block, TagData data)
-    {
-        // 種別、MIME の長さと文字列、説明の長さと文字列、幅・高さ・色深度・色数、画像の長さと中身。数値はビッグエンディアン。
-        if (block.Length < 8)
-        {
-            return;
-        }
-        int type = (int)BinaryPrimitives.ReadUInt32BigEndian(block);
-        block = block[4..];
-
-        for (int i = 0; i < 2; i++)
-        {
-            if (block.Length < 4)
-            {
-                return;
-            }
-            uint length = BinaryPrimitives.ReadUInt32BigEndian(block);
-            if (length > block.Length - 4)
-            {
-                return;
-            }
-            block = block[(4 + (int)length)..];
-        }
-
-        if (block.Length < 20)
-        {
-            return;
-        }
-        uint imageLength = BinaryPrimitives.ReadUInt32BigEndian(block[16..]);
-        block = block[20..];
-        if (imageLength <= block.Length)
-        {
-            data.OfferPicture(type, block[..(int)imageLength].ToArray());
-        }
-    }
-
 }

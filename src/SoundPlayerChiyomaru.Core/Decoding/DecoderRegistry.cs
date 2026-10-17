@@ -18,6 +18,7 @@ public sealed class DecoderRegistry : IAudioDecoderOpener
     public static DecoderRegistry CreateDefault() => new(
     [
         new WavDecoderFactory(),
+        new XiphDecoderFactory(),
         new MediaFoundationDecoderFactory(),
     ]);
 

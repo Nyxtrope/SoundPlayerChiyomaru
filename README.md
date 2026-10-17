@@ -40,7 +40,7 @@ The app is not signed, so Windows SmartScreen may show a warning the first time 
 
 | Kind | Formats |
 |---|---|
-| Audio | MP3, FLAC, WAV, AAC (M4A), WMA |
+| Audio | MP3, FLAC, WAV, AAC (M4A), WMA, Ogg Vorbis, Opus |
 | Playlists (open) | M3U8, M3U, PLS |
 | Playlists (save) | M3U8 |
 
@@ -145,13 +145,15 @@ dotnet publish src/SoundPlayerChiyomaru -c Release -r win-x64 -o publish
 
 The `publish` folder then contains everything needed to run the app. To build the release zips, run `tools/Publish-Release.ps1`.
 
+The Ogg Vorbis / Opus decoder (`native/win-x64/xiphcodecs.dll`) is checked in prebuilt. To rebuild it from the official Xiph.Org sources, see [native/README.md](native/README.md) (Japanese).
+
 To run the tests:
 
 ```
 dotnet test
 ```
 
-Built with .NET 10 (Native AOT), [Avalonia](https://avaloniaui.net/), and [NAudio](https://github.com/naudio/NAudio). The design, the reasons behind decisions, and measurements are in [docs/SPEC.md](docs/SPEC.md) (Japanese). The change history is in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md) (Japanese).
+Built with .NET 10 (Native AOT), [Avalonia](https://avaloniaui.net/), [NAudio](https://github.com/naudio/NAudio), and the Xiph.Org libraries ([libvorbis](https://github.com/xiph/vorbis), [opusfile](https://github.com/xiph/opusfile), [libopus](https://github.com/xiph/opus), [libogg](https://github.com/xiph/ogg)). The design, the reasons behind decisions, and measurements are in [docs/SPEC.md](docs/SPEC.md) (Japanese). The change history is in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md) (Japanese and English).
 
 ## License
 

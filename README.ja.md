@@ -40,7 +40,7 @@ Windows 11 向けの、軽くて速い音楽プレーヤーです。ファイル
 
 | 種類 | 形式 |
 |---|---|
-| 曲 | MP3、FLAC、WAV、AAC（M4A）、WMA |
+| 曲 | MP3、FLAC、WAV、AAC（M4A）、WMA、Ogg Vorbis、Opus |
 | プレイリスト（読み込み） | M3U8、M3U、PLS |
 | プレイリスト（保存） | M3U8 |
 
@@ -145,13 +145,15 @@ dotnet publish src/SoundPlayerChiyomaru -c Release -r win-x64 -o publish
 
 `publish` フォルダに、実行に必要なファイルがそろいます。配布用の zip は `tools/Publish-Release.ps1` で作れます。
 
+Ogg Vorbis / Opus のデコーダー（`native/win-x64/xiphcodecs.dll`）は、ビルド済みのものをリポジトリに置いています。xiph の公式のソースから作り直す方法は [native/README.md](native/README.md) にあります。
+
 テストは次のコマンドで実行します。
 
 ```
 dotnet test
 ```
 
-使っているもの: .NET 10（Native AOT）、[Avalonia](https://avaloniaui.net/)、[NAudio](https://github.com/naudio/NAudio)。設計の詳細と、判断の経緯や計測結果は [docs/SPEC.md](docs/SPEC.md) にまとめています。変更の履歴は [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md) にあります。
+使っているもの: .NET 10（Native AOT）、[Avalonia](https://avaloniaui.net/)、[NAudio](https://github.com/naudio/NAudio)、Xiph.Org のライブラリ（[libvorbis](https://github.com/xiph/vorbis)、[opusfile](https://github.com/xiph/opusfile)、[libopus](https://github.com/xiph/opus)、[libogg](https://github.com/xiph/ogg)）。設計の詳細と、判断の経緯や計測結果は [docs/SPEC.md](docs/SPEC.md) にまとめています。変更の履歴は [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md) にあります。
 
 ## ライセンス
 

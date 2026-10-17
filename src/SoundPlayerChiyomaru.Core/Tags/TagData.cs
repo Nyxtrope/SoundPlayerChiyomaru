@@ -99,6 +99,27 @@ internal sealed class TagData
         return true;
     }
 
+    /// <summary>
+    /// Ogg Opus の R128_TRACK_GAIN・R128_ALBUM_GAIN を取り込む。値は -23 LUFS に合わせるための dB の 256 倍の整数（Q7.8。RFC 7845 5.2.1）。
+    /// ReplayGain の基準（-18 LUFS 相当）に合わせるため 5dB を足す。ピークの値はない。
+    /// </summary>
+    public void OfferR128Gain(bool album, string? value)
+    {
+        if (!int.TryParse(value?.Trim(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int q78))
+        {
+            return;
+        }
+        double db = q78 / 256.0 + 5.0;
+        if (album)
+        {
+            AlbumGainDb ??= db;
+        }
+        else
+        {
+            TrackGainDb ??= db;
+        }
+    }
+
     /// <summary>画像を取り込む。表紙があればそれを、なければ最初に見つかった画像を採る。</summary>
     public void OfferPicture(int type, byte[] image)
     {

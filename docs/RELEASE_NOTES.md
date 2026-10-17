@@ -1,5 +1,23 @@
 # リリースノート / Release notes
 
+## 0.2.0
+
+Ogg Vorbis と Ogg Opus の再生に対応。
+
+- 追加: Ogg Vorbis / Ogg Opus の再生（`.ogg`、`.oga`、`.opus`）。デコードには xiph の公式のライブラリを使い、同梱の `xiphcodecs.dll` に入れている。拡張子ではなく中身で Vorbis か Opus かを見分ける（`.ogg` の Opus も再生できる）
+- 追加: Ogg のタグ（タイトル、アーティスト、アルバムなど）と、埋め込みのアルバムアートワークの表示
+- 追加: Ogg Vorbis の ReplayGain（`REPLAYGAIN_*`）と、Ogg Opus の R128 のゲイン（`R128_TRACK_GAIN` / `R128_ALBUM_GAIN`。ReplayGain の基準にそろえて使う）
+- Ogg Vorbis / Ogg Opus もギャップレス再生できる。曲の長さはファイルに書かれた位置どおりで、Opus の曲の頭と終わりの余分も取り除く
+- 制限: 2GB 以上の Ogg Vorbis のファイルは開けない。Ogg FLAC と Speex には対応していない
+
+Adds Ogg Vorbis and Ogg Opus playback.
+
+- Added: Ogg Vorbis / Ogg Opus playback (`.ogg`, `.oga`, `.opus`), decoded with the official Xiph.Org libraries in the bundled `xiphcodecs.dll`. Vorbis and Opus are told apart by their contents, not by the extension (Opus in a `.ogg` file plays too).
+- Added: Tags (title, artist, album, and so on) and embedded album artwork for Ogg files.
+- Added: ReplayGain for Ogg Vorbis (`REPLAYGAIN_*`) and R128 gain for Ogg Opus (`R128_TRACK_GAIN` / `R128_ALBUM_GAIN`, converted to the ReplayGain reference level).
+- Ogg Vorbis / Ogg Opus also play gaplessly. Track lengths follow the positions written in the file, and the extra samples at the start and end of Opus tracks are removed.
+- Limitations: Ogg Vorbis files of 2 GB or larger cannot be opened. Ogg FLAC and Speex are not supported.
+
 ## 0.1.1
 
 不具合の修正と、安全性の改善。

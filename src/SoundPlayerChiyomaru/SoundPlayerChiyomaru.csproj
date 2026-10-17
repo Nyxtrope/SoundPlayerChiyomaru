@@ -13,7 +13,7 @@
       埋め込まれたものが使われる（Window.Icon は設定しない。設定するには同じ画像をアプリのリソースとしても持つ必要がある）。
     -->
     <ApplicationIcon>app.ico</ApplicationIcon>
-    <Version>0.1.1</Version>
+    <Version>0.2.0</Version>
     <Authors>Nyxtrope / yukino</Authors>
     <Copyright>Copyright (c) 2026 Nyxtrope (yukino)</Copyright>
     <!-- MainWindow は依存を引数で受け取るため公開の既定コンストラクタを持たない。実行時ローダーからは生成しないので問題ない。 -->

@@ -21,4 +21,9 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <!-- Ogg Vorbis・Ogg Opus の試験用のファイル。Media Foundation には Ogg のエンコーダーがないので、作ったものを置いている（TestData/make_ogg_fixtures.py）。 -->
+  <ItemGroup>
+    <None Include="TestData\ogg\*" CopyToOutputDirectory="PreserveNewest" LinkBase="TestData\ogg" />
+  </ItemGroup>
+
 </Project>

@@ -1,0 +1,18 @@
+LIBRARY xiphcodecs
+EXPORTS
+    xc_ov_open
+    xc_ov_close
+    ov_info
+    ov_streams
+    ov_pcm_total
+    ov_pcm_tell
+    ov_pcm_seek
+    ov_read_float
+    op_open_callbacks
+    op_free
+    op_channel_count
+    op_link_count
+    op_pcm_total
+    op_pcm_tell
+    op_pcm_seek
+    op_read_float
