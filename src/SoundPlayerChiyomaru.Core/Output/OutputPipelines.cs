@@ -116,11 +116,15 @@ public sealed class ExclusiveModePipeline : IWaveProvider
         NormalPathReason = DescribeNormalPathReason(source.Format.AsStandardWaveFormat(), choice);
 
         // 出力を止めずに続けられるのは、同じ経路でそのまま読み継げる曲だけ。ビットパーフェクトにできる構成なら、
-        // 次の曲も値を変えずに詰め替えられること。そうでなければ、サンプルレートとチャンネル数が同じであること。
+        // 次の曲も値を変えずに詰め替えられること。そうでなければ、サンプルレートとチャンネル数が同じで、
+        // 次の曲も同じ理由で通常経路になること。理由が変わる曲（float の曲の後の整数の曲など）は、作り直せば
+        // ビットパーフェクトになりうるうえ、続けると表示する理由が今の曲と合わなくなるので、出力を作り直す。
         WaveFormat first = source.Format;
         source.CanContinueWith = next => bitPerfectCapable
             ? PcmConversion.CanWidenLosslessly(next, WaveFormat)
-            : next.SampleRate == first.SampleRate && next.Channels == first.Channels;
+            : next.SampleRate == first.SampleRate && next.Channels == first.Channels
+                && !PcmConversion.CanWidenLosslessly(next, WaveFormat)
+                && DescribeNormalPathReason(next.AsStandardWaveFormat(), choice) == NormalPathReason;
     }
 
     /// <summary>

@@ -431,7 +431,7 @@ public class BitPerfectPlaybackTests
     private readonly FakeOpener opener = new();
     private readonly FakeOutputFactory outputs = new();
     private readonly PlaybackService service;
-    private readonly Dictionary<string, RandomPcmDecoder> decoders = [];
+    private readonly Dictionary<string, IAudioDecoder> decoders = [];
     private int advanced;
     private int ended;
 
@@ -748,6 +748,82 @@ public class BitPerfectPlaybackTests
         Assert.False(service.OutputInfo!.Exclusive);
     }
 
+    /// <summary>float の曲で作った出力は、ビットパーフェクトにできない。そのまま続けると、整数の曲もビットパーフェクトに戻らない。</summary>
+    [Fact]
+    public void floatの曲の後の整数の曲へは続けず_作り直した出力でビットパーフェクトになる()
+    {
+        decoders["a"] = new FloatDecoder(frames: 1000);
+        Add("b", 16, frames: 1000);
+        outputs.ExclusiveFormat = TestFormats.Pcm24In32(48000);
+        service.Open("a");
+        service.SetNext("b");
+        service.Play();
+
+        ReadOutput(2000);
+
+        Assert.Equal(0, advanced);
+        Assert.Equal(1, ended);
+
+        // 曲の終わりを受けて次の曲を開く（PlaylistPlayer が行うこと）。
+        service.Open("b");
+        service.Play();
+        Assert.True(service.IsBitPerfect);
+        Assert.Null(service.OutputInfo!.NormalPathReason);
+    }
+
+    [Fact]
+    public void floatの曲どうしは_通常経路のまま続けて移る()
+    {
+        decoders["a"] = new FloatDecoder(frames: 1000);
+        decoders["b"] = new FloatDecoder(frames: 1000);
+        outputs.ExclusiveFormat = TestFormats.Pcm24In32(48000);
+        service.Open("a");
+        service.SetNext("b");
+        service.Play();
+
+        ReadOutput(2000);
+
+        Assert.Equal(1, advanced);
+        Assert.Single(outputs.Created);
+        Assert.Equal("float を整数に変換", service.OutputInfo!.NormalPathReason);
+    }
+
+    /// <summary>16bit のデバイスで 24bit の曲を再生している間（「16 bit まで」の設定など）。</summary>
+    [Theory]
+    [InlineData(24, true)]
+    [InlineData(16, false)]
+    public void ビット数が減る出力では_同じ理由の曲へは続け_ビットパーフェクトにできる曲へは続けない(int nextBits, bool continues)
+    {
+        Add("a", 24, frames: 1000);
+        Add("b", nextBits, frames: 1000);
+        outputs.ExclusiveFormat = new WaveFormat(48000, 16, 2);
+        service.Open("a");
+        service.SetNext("b");
+        service.Play();
+        Assert.Equal("24 bit を 16 bit に変換", service.OutputInfo!.NormalPathReason);
+
+        ReadOutput(2000);
+
+        Assert.Equal(continues ? 1 : 0, advanced);
+        Assert.Equal(continues ? 0 : 1, ended);
+    }
+
+    [Fact]
+    public void ビットパーフェクトにできない理由が変わる曲へは続けない()
+    {
+        Add("a", 24, frames: 1000);
+        decoders["b"] = new FloatDecoder(frames: 1000);
+        outputs.ExclusiveFormat = new WaveFormat(48000, 16, 2);
+        service.Open("a");
+        service.SetNext("b");
+        service.Play();
+
+        ReadOutput(2000);
+
+        Assert.Equal(0, advanced);
+        Assert.Equal(1, ended);
+    }
+
     [Fact]
     public void 出力を作り直すと_次の曲へ続けられるかの条件も新しい出力のものになる()
     {
@@ -996,8 +1072,11 @@ public class BitPerfectPlaybackTests
     }
 
     /// <summary>すべてのサンプルが 0.5 の float を返す。</summary>
-    private sealed class FloatDecoder : IAudioDecoder
+    /// <summary>0.5 が続く float の曲。<paramref name="frames"/> を省くと終わらない。</summary>
+    private sealed class FloatDecoder(int frames = int.MaxValue) : IAudioDecoder
     {
+        private long remaining = frames;
+
         public WaveFormat WaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(48000, 2);
 
         public TimeSpan Duration => TimeSpan.FromSeconds(1);
@@ -1006,7 +1085,9 @@ public class BitPerfectPlaybackTests
 
         public int Read(Span<byte> buffer)
         {
-            Span<float> samples = MemoryMarshal.Cast<byte, float>(buffer);
+            int count = (int)Math.Min(buffer.Length / (sizeof(float) * 2), remaining);
+            remaining -= count;
+            Span<float> samples = MemoryMarshal.Cast<byte, float>(buffer)[..(count * 2)];
             samples.Fill(0.5f);
             return samples.Length * sizeof(float);
         }

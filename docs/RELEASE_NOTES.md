@@ -8,6 +8,7 @@ Ogg Vorbis と Ogg Opus の再生に対応。
 - 追加: Ogg のタグ（タイトル、アーティスト、アルバムなど）と、埋め込みのアルバムアートワークの表示
 - 追加: Ogg Vorbis の ReplayGain（`REPLAYGAIN_*`）と、Ogg Opus の R128 のゲイン（`R128_TRACK_GAIN` / `R128_ALBUM_GAIN`。ReplayGain の基準にそろえて使う）
 - Ogg Vorbis / Ogg Opus もギャップレス再生できる。曲の長さはファイルに書かれた位置どおりで、Opus の曲の頭と終わりの余分も取り除く
+- 修正: 排他モードで、float の曲（32bit float の WAV、Ogg Vorbis / Opus）の後に整数の曲へ自動で進むと、ビットパーフェクト再生に戻らず、表示される理由も前の曲のままだった。こうした曲の境目では出力を作り直すようにした
 - 制限: 2GB 以上の Ogg Vorbis のファイルは開けない。Ogg FLAC と Speex には対応していない
 
 Adds Ogg Vorbis and Ogg Opus playback.
@@ -16,6 +17,7 @@ Adds Ogg Vorbis and Ogg Opus playback.
 - Added: Tags (title, artist, album, and so on) and embedded album artwork for Ogg files.
 - Added: ReplayGain for Ogg Vorbis (`REPLAYGAIN_*`) and R128 gain for Ogg Opus (`R128_TRACK_GAIN` / `R128_ALBUM_GAIN`, converted to the ReplayGain reference level).
 - Ogg Vorbis / Ogg Opus also play gaplessly. Track lengths follow the positions written in the file, and the extra samples at the start and end of Opus tracks are removed.
+- Fixed: In exclusive mode, moving on automatically from a float track (32-bit float WAV, Ogg Vorbis / Opus) to an integer track did not return to bit-perfect playback, and the reason shown stayed that of the previous track. The output is now recreated at such track boundaries.
 - Limitations: Ogg Vorbis files of 2 GB or larger cannot be opened. Ogg FLAC and Speex are not supported.
 
 ## 0.1.1
