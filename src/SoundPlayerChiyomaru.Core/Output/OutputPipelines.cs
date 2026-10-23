@@ -139,7 +139,7 @@ public sealed class ExclusiveModePipeline : IWaveProvider
     /// 一時停止中か。その間は再生元を読まずに無音を返し続け、解除すると続きからそのまま読む。
     /// </summary>
     /// <remarks>
-    /// 排他モードでは、一時停止の間も出力（NAudio）を止めずに、ここで無音を渡す。NAudio 3.1.0 の一時停止は、
+    /// 排他モードでは、一時停止の間も出力（NAudio）を止めずに、ここで無音を渡す。NAudio 3.1.0〜3.3.0 の一時停止は、
     /// デバイスのストリームを動かしたままバッファを渡すのをやめるだけなので、排他モードではデバイスが空のバッファを
     /// 読み続ける状態（アンダーラン）になり、再開した後の音にノイズが乗ることがある。
     /// </remarks>
@@ -202,7 +202,7 @@ public sealed class ExclusiveModePipeline : IWaveProvider
         }
 
         // 再生元が終端に達した。排他モードでは、ここで短いバッファや 0 を返すと出力がエラーになる
-        // （バッファは毎回ちょうど満杯で渡す必要があり、NAudio 3.1.0 は終端の 0 で AUDCLNT_E_BUFFER_SIZE_ERROR になる）。
+        // （バッファは毎回ちょうど満杯で渡す必要があり、NAudio 3.1.0〜3.3.0 は終端の 0 で AUDCLNT_E_BUFFER_SIZE_ERROR になる）。
         // 残りを無音で埋めて満杯で返し続け、デバイスに渡し済みの音が鳴り終わるだけの無音を流してから、終わったことを知らせる。
         buffer[written..].Clear();
         silentBytes += buffer.Length - written;

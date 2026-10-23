@@ -1,5 +1,15 @@
 # リリースノート / Release notes
 
+## 0.2.1
+
+依存ライブラリの更新。
+
+- 更新: NAudio を 3.3.0 にした
+
+Dependency update.
+
+- Updated: NAudio 3.3.0.
+
 ## 0.2.0
 
 Ogg Vorbis と Ogg Opus の再生に対応。

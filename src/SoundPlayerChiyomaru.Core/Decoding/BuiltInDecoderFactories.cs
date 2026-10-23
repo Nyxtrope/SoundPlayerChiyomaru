@@ -44,7 +44,7 @@ public sealed class WavDecoderFactory() : WaveStreamDecoderFactory("WAV", ".wav"
 /// </summary>
 /// <remarks>
 /// MP3 に NAudio の <c>Mp3FileReaderBase</c> を使わないのは、同じリーダーで 2 回目のシークをすると
-/// 位置が進まないままデータを返し続けて終端に達しなくなるため（3.1.0 と 3.1.1-preview.2 で確認）。
+/// 位置が進まないままデータを返し続けて終端に達しなくなるため（3.1.0 と 3.1.1-preview.2 で確認。3.3.0 でもシークの処理は変わっていない）。
 /// </remarks>
 public sealed class MediaFoundationDecoderFactory()
     : WaveStreamDecoderFactory("Media Foundation", ".mp3", ".m4a", ".aac", ".mp4", ".m4b", ".wma", ".flac")
