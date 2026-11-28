@@ -22,7 +22,7 @@ $target = Join-Path $root 'native/win-x64/xiphcodecs.dll'
 
 $libraries = [ordered]@{
     ogg    = @{ Url = 'https://github.com/xiph/ogg.git';    Tag = 'v1.3.6'; Options = @() }
-    opus   = @{ Url = 'https://github.com/xiph/opus.git';   Tag = 'v1.5.2'; Options = @('-DOPUS_BUILD_TESTING=OFF', '-DOPUS_BUILD_PROGRAMS=OFF', '-DOPUS_STATIC_RUNTIME=ON') }
+    opus   = @{ Url = 'https://github.com/xiph/opus.git';   Tag = 'v1.6.1'; Options = @('-DOPUS_BUILD_TESTING=OFF', '-DOPUS_BUILD_PROGRAMS=OFF', '-DOPUS_STATIC_RUNTIME=ON') }
     vorbis = @{ Url = 'https://github.com/xiph/vorbis.git'; Tag = 'v1.3.7'; Options = @() }
 }
 # opusfile の最新のリリース（v0.12）には CMake の設定がないので、C のソースを直接コンパイルする。
@@ -44,6 +44,11 @@ New-Item -ItemType Directory -Force $src, $build, $prefix | Out-Null
 
 function Get-Source([string] $name, [hashtable] $library) {
     $dir = Join-Path $src $name
+    # 版を変えたときに、前に取得した古い版のソースのままビルドしないようにする。
+    if ((Test-Path $dir) -and (git -C $dir describe --tags --exact-match 2>$null) -ne $library.Tag) {
+        Write-Host "$name のソースが $($library.Tag) ではないので、取得し直します。"
+        Remove-Item $dir -Recurse -Force
+    }
     if (-not (Test-Path $dir)) {
         git -c advice.detachedHead=false clone --quiet --depth 1 --branch $library.Tag $library.Url $dir
         if ($LASTEXITCODE -ne 0) { throw "$name のソースを取得できませんでした。" }

@@ -10,7 +10,7 @@ Ogg Vorbis と Ogg Opus のデコードに使う（設計書 3.1、8.5）。xiph
 |---|---|---|---|
 | [libogg](https://github.com/xiph/ogg) | v1.3.6 | be05b13 | Ogg のページの読み書き |
 | [libvorbis](https://github.com/xiph/vorbis) | v1.3.7 | 0657aee | Vorbis のデコード（libvorbis、libvorbisfile） |
-| [libopus](https://github.com/xiph/opus) | v1.5.2 | ddbe483 | Opus のデコード |
+| [libopus](https://github.com/xiph/opus) | v1.6.1 | 22244de | Opus のデコード |
 | [opusfile](https://github.com/xiph/opusfile) | v0.12 | a55c164 | Ogg Opus のファイルの読み出し |
 
 ライセンスは、どれも BSD の 3 条項（`THIRD-PARTY-NOTICES.txt` に全文がある）。

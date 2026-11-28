@@ -62,7 +62,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE
 
 ================================================
-Avalonia 12.1.4
+Avalonia 12.1.6
 https://github.com/AvaloniaUI/Avalonia
 License: MIT
 ================================================
@@ -379,7 +379,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================
-libopus 1.5.2 (xiphcodecs.dll)
+libopus 1.6.1 (xiphcodecs.dll)
 https://github.com/xiph/opus
 License: BSD 3-Clause
 ================================================

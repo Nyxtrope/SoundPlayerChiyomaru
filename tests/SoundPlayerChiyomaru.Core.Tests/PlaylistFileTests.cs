@@ -298,7 +298,9 @@ public class PathExpanderTests : TempDirectoryTest
         Junction(At("music", "a", "loop2"), At("music"));
 
         // 循環をたどると終わらない（たどる道が分かれるたびに倍になる）。その場合は時間切れで失敗させる。
-        IReadOnlyList<string> found = await Task.Run(() => expander.Expand([At("music")])).WaitAsync(TimeSpan.FromSeconds(10));
+        CancellationToken cancellation = TestContext.Current.CancellationToken;
+        IReadOnlyList<string> found = await Task.Run(() => expander.Expand([At("music")]), cancellation)
+            .WaitAsync(TimeSpan.FromSeconds(10), cancellation);
 
         Assert.Equal([song], found);
     }
@@ -588,7 +590,7 @@ public class TrackInfoTests(TestAudioFiles files) : TempDirectoryTest
         loader.Enqueue(items);
         for (int i = 0; i < 1000 && context.Pending < items.Length; i++)
         {
-            await Task.Delay(10);
+            await Task.Delay(10, TestContext.Current.CancellationToken);
         }
 
         Assert.Equal(items.Length, context.Pending);

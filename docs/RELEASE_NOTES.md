@@ -4,11 +4,11 @@
 
 依存ライブラリの更新。
 
-- 更新: NAudio を 3.3.0 にした
+- 更新: NAudio を 3.3.0、Avalonia を 12.1.6、Opus のデコーダー（libopus）を 1.6.1 にした
 
 Dependency update.
 
-- Updated: NAudio 3.3.0.
+- Updated: NAudio 3.3.0, Avalonia 12.1.6, and the Opus decoder (libopus) 1.6.1.
 
 ## 0.2.0
 
